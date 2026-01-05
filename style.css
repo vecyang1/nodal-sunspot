@@ -1,13 +1,12 @@
 :root {
-    --bg-deep: #050a14;
-    --hud-bg: rgba(16, 24, 45, 0.7);
-    --hud-border: rgba(56, 189, 248, 0.3);
-    --text-main: #e2e8f0;
-    --text-muted: #64748b;
-    --cyan: #06b6d4;
-    --blue: #3b82f6;
-    --purple: #8b5cf6;
-    --pink: #ec4899;
+    --bg-color: #0c0c0e;
+    --surface-color: #1c1c1e;
+    --text-primary: #ffffff;
+    --text-secondary: #8e8e93;
+    --accent: #0a84ff;
+    /* Apple-blue style */
+    --accent-hover: #0071e3;
+    --border: #2c2c2e;
 }
 
 * {
@@ -17,498 +16,231 @@
 }
 
 body {
-    font-family: 'Outfit', sans-serif;
-    background: var(--bg-deep);
-    color: var(--text-main);
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     display: flex;
     justify-content: center;
+    align-items: center;
     min-height: 100vh;
-    overflow-x: hidden;
+    padding: 2rem;
 }
 
-/* --- Star Background Animation --- */
-.stars-container {
-    position: fixed;
-    top: 0;
-    left: 0;
+.container {
     width: 100%;
-    height: 100%;
-    z-index: -1;
-    background: radial-gradient(circle at bottom center, #1e1b4b 0%, #000000 80%);
+    max-width: 800px;
 }
 
-#stars,
-#stars2,
-#stars3 {
-    width: 1px;
-    height: 1px;
-    background: transparent;
-    box-shadow: 125px 56px #fff, 67px 220px #fff, 1200px 400px #fff;
-    /* Simplified, usually huge generated shadow */
-    animation: animStar 50s linear infinite;
+/* Header & Input */
+header {
+    margin-bottom: 4rem;
 }
 
-#stars2 {
-    width: 2px;
-    height: 2px;
-    animation: animStar 100s linear infinite;
-}
-
-#stars3 {
-    width: 3px;
-    height: 3px;
-    animation: animStar 150s linear infinite;
-}
-
-@keyframes animStar {
-    from {
-        transform: translateY(0);
-    }
-
-    to {
-        transform: translateY(-2000px);
-    }
-}
-
-/* --- Layout --- */
-.app-container {
-    width: 100%;
-    max-width: 500px;
-    padding: 1rem;
+.input-section {
     display: flex;
-    flex-direction: column;
+    gap: 1.5rem;
+    align-items: flex-end;
+    background: var(--surface-color);
+    padding: 1.5rem 2rem;
+    border-radius: 20px;
+    border: 1px solid var(--border);
 }
 
-/* --- Header --- */
-.hud-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem;
-    background: var(--hud-bg);
-    border: 1px solid var(--hud-border);
-    border-radius: 12px;
-    backdrop-filter: blur(10px);
-    margin-bottom: 1.5rem;
-    box-shadow: 0 0 15px rgba(6, 182, 212, 0.1);
+.date-wrapper {
+    flex-grow: 1;
 }
 
-.logo-area {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-}
-
-.logo-icon {
-    font-size: 1.5rem;
-}
-
-.logo-text h1 {
-    font-family: 'Space Mono', monospace;
-    font-size: 1.2rem;
-    letter-spacing: 1px;
-    color: var(--cyan);
-}
-
-.logo-text span {
-    font-size: 0.6rem;
-    letter-spacing: 2px;
-    color: var(--text-muted);
+label {
     display: block;
-}
-
-.user-input-compact {
-    display: flex;
-    gap: 0.5rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
 
 input[type="date"] {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid var(--hud-border);
-    color: white;
-    padding: 0.5rem;
-    border-radius: 6px;
-    font-family: 'Space Mono', monospace;
-    font-size: 0.8rem;
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 1.8rem;
+    font-weight: 700;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     outline: none;
+    cursor: pointer;
+}
+
+/* Native picker styling tweaks */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+    opacity: 0.6;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
 }
 
 button {
-    background: var(--cyan);
-    color: #000;
+    background: var(--accent);
+    color: white;
     border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    font-weight: 700;
-    font-size: 0.8rem;
+    padding: 1rem 2.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 12px;
     cursor: pointer;
-    font-family: 'Space Mono', monospace;
+    transition: transform 0.1s, background-color 0.2s;
+    height: 100%;
 }
 
 button:hover {
-    background: #22d3ee;
-    box-shadow: 0 0 10px var(--cyan);
+    background-color: var(--accent-hover);
 }
 
-/* --- Tabs --- */
-.hud-tabs {
-    display: flex;
-    margin-bottom: 1.5rem;
-    background: rgba(0, 0, 0, 0.3);
-    padding: 0.3rem;
-    border-radius: 8px;
-    gap: 0.3rem;
+button:active {
+    transform: scale(0.98);
 }
 
-.tab-btn {
-    flex: 1;
-    background: transparent;
-    color: var(--text-muted);
-    box-shadow: none;
-    font-size: 0.75rem;
+/* Results Area */
+.results-area {
+    opacity: 1;
+    transition: opacity 0.4s ease;
 }
 
-.tab-btn:hover {
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--text-main);
-    box-shadow: none;
-}
-
-.tab-btn.active {
-    background: var(--blue);
-    color: white;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
-}
-
-/* --- Content Areas --- */
-.tab-content {
+.results-area.hidden {
     display: none;
-    animation: fadeIn 0.4s ease;
+    opacity: 0;
 }
 
-.tab-content.active {
-    display: block;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Overview Tab */
+/* Hero Section - The Big Numbers */
 .hero-age {
-    text-align: center;
-    margin-bottom: 2rem;
-    position: relative;
-    padding: 2rem 0;
-}
-
-.ring-container {
-    position: relative;
-    width: 220px;
-    height: 220px;
-    margin: 0 auto 2rem;
-}
-
-.progress-ring__circle {
-    transition: stroke-dashoffset 0.35s;
-    transform: rotate(-90deg);
-    transform-origin: 50% 50%;
-}
-
-.progress-ring__circle-fill {
-    stroke-dasharray: 628;
-    /* 2 * PI * r */
-    stroke-dashoffset: 628;
-    /* Start empty */
-    transition: stroke-dashoffset 1.5s ease-out;
-    transform: rotate(-90deg);
-    transform-origin: 50% 50%;
-}
-
-.age-center {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
     display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.big-num {
-    font-size: 4rem;
-    font-weight: 700;
-    color: #fff;
-    line-height: 1;
-    text-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
-}
-
-.label {
-    font-size: 0.8rem;
-    letter-spacing: 0.2em;
-    color: var(--cyan);
-}
-
-.age-breakdown {
-    display: flex;
-    justify-content: space-around;
-    gap: 1rem;
-}
-
-.hud-box {
-    background: var(--hud-bg);
-    border: 1px solid var(--hud-border);
-    padding: 1rem;
-    border-radius: 10px;
-    flex: 1;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-}
-
-.hud-box .val {
-    font-size: 1.5rem;
-    font-weight: 600;
-    font-family: 'Space Mono';
-    color: var(--text-main);
-}
-
-.hud-box .lbl {
-    font-size: 0.6rem;
-    color: var(--text-muted);
-    margin-top: 5px;
-}
-
-.stats-row {
-    display: flex;
-    gap: 1rem;
-    margin-top: 1rem;
-}
-
-.stat-card {
-    flex: 1;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 1rem;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-}
-
-.card-icon {
-    font-size: 1.5rem;
-}
-
-.card-data h3 {
-    font-size: 0.7rem;
-    color: var(--text-muted);
-    margin-bottom: 0.3rem;
-}
-
-.highlight {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--purple);
-}
-
-/* Galactic Tab */
-.planet-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.8rem;
-}
-
-.planet-row {
-    background: rgba(255, 255, 255, 0.03);
-    padding: 1rem;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    border-left: 4px solid transparent;
+    align-items: baseline;
+    margin-bottom: 4rem;
+    padding: 0 1rem;
 }
 
-.mercury {
-    border-color: #9ca3af;
+.age-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
 }
 
-.venus {
-    border-color: #fcd34d;
+.value {
+    font-size: 6rem;
+    /* VERY LARGE */
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    background: linear-gradient(180deg, #fff 0%, #a1a1aa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
-.mars {
-    border-color: #ef4444;
-}
-
-.jupiter {
-    border-color: #d97706;
-}
-
-.planet-info h4 {
-    font-size: 1rem;
-    margin-bottom: 0.2rem;
-}
-
-.planet-info p {
-    font-size: 0.7rem;
-    color: var(--text-muted);
-}
-
-.planet-age {
-    font-family: 'Space Mono';
+.unit {
     font-size: 1.5rem;
-    font-weight: 700;
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-left: 0.5rem;
+    margin-top: 0.5rem;
 }
 
-/* Bio Tab */
-.bio-grid {
+.divider {
+    display: none;
+    /* Removed visuals, keeping spacing via layout */
+}
+
+/* Grid for Secondary Stats */
+.stats-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
 }
 
-.bio-item {
-    background: var(--hud-bg);
-    padding: 1.5rem;
-    text-align: center;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+.card {
+    background: var(--surface-color);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: transform 0.2s;
 }
 
-.bio-item h3 {
-    font-size: 0.8rem;
-    margin: 0.5rem 0;
-    color: var(--text-muted);
+.card:hover {
+    transform: translateY(-2px);
+    border-color: #444;
 }
 
-.bio-item p {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--cyan);
-    margin-bottom: 0.4rem;
-    font-family: 'Space Mono';
-}
-
-.bio-item span {
-    font-size: 0.6rem;
-    color: #555;
-}
-
-.bio-item .icon {
-    font-size: 2rem;
-    margin-bottom: 0.5rem;
-}
-
-/* Milestones */
-.next-event {
-    background: linear-gradient(to right, #1e3a8a, #172554);
-    padding: 1.5rem;
-    border-radius: 16px;
-    margin-bottom: 1.5rem;
-    border: 1px solid #3b82f6;
-    text-align: center;
-}
-
-.next-event h3 {
+.card-label {
+    color: var(--text-secondary);
     font-size: 0.9rem;
-    color: #93c5fd;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
     margin-bottom: 1rem;
-    letter-spacing: 1px;
 }
 
-.countdown {
+.card-value {
     font-size: 3rem;
     font-weight: 700;
-    line-height: 1;
-    margin-bottom: 1rem;
+    color: var(--text-primary);
+    line-height: 1.1;
 }
 
-.countdown small {
-    font-size: 0.8rem;
-    display: block;
+/* For longer text like Zodiac names, scale slightly */
+.text-value {
+    font-size: 2.5rem;
+}
+
+.card-sub {
     margin-top: 0.5rem;
-    font-weight: 400;
-    opacity: 0.7;
+    color: var(--text-secondary);
+    font-size: 1rem;
 }
 
-.progress-bar-container {
-    width: 100%;
-    height: 8px;
-    background: rgba(0, 0, 0, 0.3);
-    border-radius: 4px;
-    overflow: hidden;
-}
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .container {
+        padding: 0.5rem;
+    }
 
-.progress-bar {
-    height: 100%;
-    background: #60a5fa;
-    transition: width 1s ease;
-}
+    header {
+        margin-bottom: 2rem;
+    }
 
-.milestone-list ul {
-    list-style: none;
-}
+    .input-section {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+        padding: 1.5rem;
+    }
 
-.milestone-item {
-    display: flex;
-    justify-content: space-between;
-    padding: 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-}
+    button {
+        width: 100%;
+    }
 
-.milestone-item.reached {
-    color: var(--text-muted);
-    text-decoration: line-through;
-    opacity: 0.5;
-}
+    .hero-age {
+        flex-direction: column;
+        align-items: center;
+        /* Center align for mobile */
+        gap: 2rem;
+        text-align: center;
+    }
 
-.m-date {
-    font-family: 'Space Mono';
-    font-size: 0.8rem;
-    color: var(--cyan);
-}
+    .age-group {
+        align-items: center;
+    }
 
-.hidden {
-    display: none !important;
-}
+    .value {
+        font-size: 5rem;
+    }
 
-/* Loading */
-#loading-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.8);
-    backdrop-filter: blur(5px);
-    z-index: 99;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-.loader {
-    width: 40px;
-    height: 40px;
-    border: 3px solid var(--cyan);
-    border-top-color: transparent;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-    margin-bottom: 1rem;
-}
-
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
+    .stats-grid {
+        grid-template-columns: 1fr;
     }
 }

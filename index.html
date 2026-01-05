@@ -4,184 +4,61 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chronos: Life Explorer</title>
+    <title>Age Calculator</title>
     <link rel="stylesheet" href="style.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap"
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap"
         rel="stylesheet">
 </head>
 
 <body>
-    <div class="stars-container">
-        <div id="stars"></div>
-        <div id="stars2"></div>
-        <div id="stars3"></div>
-    </div>
-
-    <main class="app-container">
-        <header class="hud-header">
-            <div class="logo-area">
-                <div class="logo-icon">⏳</div>
-                <div class="logo-text">
-                    <h1>CHRONOS</h1>
-                    <span>TEMPORAL ANALYTICS</span>
+    <main class="container">
+        <header>
+            <div class="input-section">
+                <div class="date-wrapper">
+                    <label for="birthdate">Date of Birth</label>
+                    <input type="date" id="birthdate">
                 </div>
-            </div>
-            <div class="user-input-compact">
-                <input type="date" id="birthdate" aria-label="Date of Birth">
-                <button id="calculate-btn">ANALYZE</button>
+                <button id="calculate-btn">Calculate</button>
             </div>
         </header>
 
-        <div id="loading-overlay" class="hidden">
-            <div class="loader"></div>
-            <p>COMPUTING TEMPORAL DATA...</p>
-        </div>
-
-        <div id="dashboard" class="dashboard hidden">
-            <!-- Navigation Tabs -->
-            <nav class="hud-tabs">
-                <button class="tab-btn active" data-tab="overview">OVERVIEW</button>
-                <button class="tab-btn" data-tab="biological">BIOLOGY</button>
-                <button class="tab-btn" data-tab="galactic">GALACTIC</button>
-                <button class="tab-btn" data-tab="milestones">MILESTONES</button>
-            </nav>
-
-            <!-- TAB: OVERVIEW -->
-            <section id="overview" class="tab-content active">
-                <div class="hero-age">
-                    <div class="ring-container">
-                        <svg class="progress-ring" width="220" height="220">
-                            <circle class="progress-ring__circle" stroke="rgba(255,255,255,0.1)" stroke-width="8"
-                                fill="transparent" r="100" cx="110" cy="110" />
-                            <circle id="seconds-circle" class="progress-ring__circle-fill" stroke="#38bdf8"
-                                stroke-width="8" fill="transparent" r="100" cx="110" cy="110" />
-                        </svg>
-                        <div class="age-center">
-                            <span id="years" class="big-num">0</span>
-                            <span class="label">YEARS</span>
-                        </div>
-                    </div>
-                    <div class="age-breakdown">
-                        <div class="hud-box">
-                            <span id="months" class="val">0</span>
-                            <span class="lbl">MONTHS</span>
-                        </div>
-                        <div class="hud-box">
-                            <span id="weeks" class="val">0</span>
-                            <span class="lbl">WEEKS</span>
-                        </div>
-                        <div class="hud-box">
-                            <span id="days" class="val">0</span>
-                            <span class="lbl">DAYS</span>
-                        </div>
-                    </div>
+        <div id="results-area" class="results-area hidden">
+            <!-- Primary Hero Section -->
+            <section class="hero-age">
+                <div class="age-group">
+                    <span class="value" id="years">0</span>
+                    <span class="unit">Years</span>
                 </div>
-
-                <div class="stats-row">
-                    <div class="stat-card zodiac-card">
-                        <div class="card-icon">✨</div>
-                        <div class="card-data">
-                            <h3>ZODIAC</h3>
-                            <p id="zodiac-sign" class="highlight">-</p>
-                        </div>
-                    </div>
-                    <div class="stat-card generation-card">
-                        <div class="card-icon">🧬</div>
-                        <div class="card-data">
-                            <h3>GENERATION</h3>
-                            <p id="generation-name" class="highlight">-</p>
-                        </div>
-                    </div>
+                <div class="divider"></div>
+                <div class="age-group">
+                    <span class="value" id="months">0</span>
+                    <span class="unit">Months</span>
+                </div>
+                <div class="divider"></div>
+                <div class="age-group">
+                    <span class="value" id="days">0</span>
+                    <span class="unit">Days</span>
                 </div>
             </section>
 
-            <!-- TAB: BIOLOGICAL -->
-            <section id="biological" class="tab-content">
-                <div class="bio-grid">
-                    <div class="bio-item heart">
-                        <div class="icon">❤️</div>
-                        <h3>Est. Heartbeats</h3>
-                        <p id="heartbeats">0</p>
-                        <span>Based on avg 80 bpm</span>
-                    </div>
-                    <div class="bio-item breath">
-                        <div class="icon">�️</div>
-                        <h3>Est. Breaths</h3>
-                        <p id="breaths">0</p>
-                        <span>Based on avg 16 rpm</span>
-                    </div>
-                    <div class="bio-item sleep">
-                        <div class="icon">💤</div>
-                        <h3>Time Asleep</h3>
-                        <p id="sleep-years">0 Years</p>
-                        <span>Assuming ~8h/day</span>
-                    </div>
-                    <div class="bio-item food">
-                        <div class="icon">🍎</div>
-                        <h3>Meals Eaten</h3>
-                        <p id="meals">0</p>
-                        <span>Assuming 3/day</span>
-                    </div>
+            <!-- Secondary Stats Grid -->
+            <section class="stats-grid">
+                <div class="card">
+                    <div class="card-label">Next Birthday</div>
+                    <div class="card-value" id="next-birthday">0</div>
+                    <div class="card-sub">Days Remaining</div>
                 </div>
-            </section>
-
-            <!-- TAB: GALACTIC -->
-            <section id="galactic" class="tab-content">
-                <div class="planet-list">
-                    <div class="planet-row mercury">
-                        <div class="planet-visual"></div>
-                        <div class="planet-info">
-                            <h4>Mercury Age</h4>
-                            <p>0.24 Earth Years / Orbit</p>
-                        </div>
-                        <div class="planet-age" id="age-mercury">0.0</div>
-                    </div>
-                    <div class="planet-row venus">
-                        <div class="planet-visual"></div>
-                        <div class="planet-info">
-                            <h4>Venus Age</h4>
-                            <p>0.62 Earth Years / Orbit</p>
-                        </div>
-                        <div class="planet-age" id="age-venus">0.0</div>
-                    </div>
-                    <div class="planet-row mars">
-                        <div class="planet-visual"></div>
-                        <div class="planet-info">
-                            <h4>Mars Age</h4>
-                            <p>1.88 Earth Years / Orbit</p>
-                        </div>
-                        <div class="planet-age" id="age-mars">0.0</div>
-                    </div>
-                    <div class="planet-row jupiter">
-                        <div class="planet-visual"></div>
-                        <div class="planet-info">
-                            <h4>Jupiter Age</h4>
-                            <p>11.86 Earth Years / Orbit</p>
-                        </div>
-                        <div class="planet-age" id="age-jupiter">0.0</div>
-                    </div>
+                <div class="card">
+                    <div class="card-label">Zodiac</div>
+                    <div class="card-value text-value" id="zodiac">Cap</div>
+                    <div class="card-sub">Sign</div>
                 </div>
-            </section>
-
-            <!-- TAB: MILESTONES -->
-            <section id="milestones" class="tab-content">
-                <div class="next-event">
-                    <h3>🎂 NEXT BIRTHDAY</h3>
-                    <div class="countdown">
-                        <span id="next-bday-days">0</span>
-                        <small>DAYS LEFT</small>
-                    </div>
-                    <div class="progress-bar-container">
-                        <div class="progress-bar" id="bday-progress" style="width: 0%"></div>
-                    </div>
-                </div>
-
-                <div class="milestone-list">
-                    <h3>10k Days Milestones</h3>
-                    <ul id="milestone-ul">
-                        <!-- Populated by JS -->
-                    </ul>
+                <div class="card">
+                    <div class="card-label">Summary</div>
+                    <div class="card-value" id="total-weeks">0</div>
+                    <div class="card-sub">Total Weeks Lived</div>
                 </div>
             </section>
         </div>
