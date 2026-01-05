@@ -1,166 +1,234 @@
-const calculateBtn = document.getElementById('calculate-btn');
-const dateInput = document.getElementById('birthdate');
-const dashboard = document.getElementById('dashboard');
+document.addEventListener('DOMContentLoaded', () => {
+    // --- State & Elements ---
+    const dateInput = document.getElementById('birthdate');
+    const calculateBtn = document.getElementById('calculate-btn');
+    const dashboard = document.getElementById('dashboard');
+    const loadingOverlay = document.getElementById('loading-overlay');
 
-// Set max date to today
-dateInput.max = new Date().toISOString().split('T')[0];
+    // Tab Elements
+    const tabs = document.querySelectorAll('.tab-btn');
+    const sections = document.querySelectorAll('.tab-content');
 
-calculateBtn.addEventListener('click', () => {
-    const value = dateInput.value;
-    if (!value) {
-        // Shake animation on error
-        const card = document.querySelector('.input-card');
-        card.style.transform = 'translateX(10px)';
-        setTimeout(() => card.style.transform = 'translateX(-10px)', 100);
-        setTimeout(() => card.style.transform = 'translateX(0)', 200);
-        return;
+    // Set Max Date & Default Value (for demo purposes)
+    const todayStr = new Date().toISOString().split('T')[0];
+    dateInput.max = todayStr;
+
+    // Auto-load a generic date for first impression or user local cache could act here
+    // dateInput.value = '2000-01-01'; // Optional preset
+
+    // --- Tab Switching Logic ---
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            sections.forEach(s => s.classList.remove('active'));
+
+            tab.classList.add('active');
+            document.getElementById(tab.dataset.tab).classList.add('active');
+        });
+    });
+
+    // --- Core Logic ---
+    calculateBtn.addEventListener('click', () => {
+        const val = dateInput.value;
+        if (!val) return shakeInput();
+
+        const birthDate = new Date(val);
+
+        // Show Loading (Fake processing effect)
+        loadingOverlay.classList.remove('hidden');
+        dashboard.classList.add('hidden');
+
+        setTimeout(() => {
+            loadingOverlay.classList.add('hidden');
+            dashboard.classList.remove('hidden');
+            updateDashboard(birthDate);
+        }, 800);
+    });
+
+    function shakeInput() {
+        const input = document.querySelector('.user-input-compact');
+        input.animate([
+            { transform: 'translateX(0)' },
+            { transform: 'translateX(-5px)' },
+            { transform: 'translateX(5px)' },
+            { transform: 'translateX(0)' }
+        ], { duration: 300 });
     }
 
-    processDate(new Date(value));
-});
+    function updateDashboard(birthDate) {
+        const today = new Date();
 
-function processDate(birthDate) {
-    const today = new Date();
+        // 1. Overview Calculations
+        const diffStats = calculateTimeDiff(birthDate, today);
+        animateValue('years', diffStats.years);
+        animateValue('months', diffStats.months);
+        animateValue('weeks', diffStats.totalWeeks);
+        animateValue('days', diffStats.days);
 
-    // 1. Calculate Chronological Age
-    const age = calculatePreciseAge(birthDate, today);
+        // Update Progress Ring (Seconds logic visual)
+        updateProgressRing(); // Just a visual startup animation
 
-    // 2. Calculate Next Birthday
-    const nextBirthdayData = getNextBirthday(birthDate, today);
+        // Zodiac & Gen
+        document.getElementById('zodiac-sign').innerText = getZodiac(birthDate);
+        document.getElementById('generation-name').innerText = getGeneration(birthDate.getFullYear());
 
-    // 3. Zodiac
-    const zodiac = getZodiacSign(birthDate.getDate(), birthDate.getMonth() + 1);
+        // 2. Biological Stats
+        const totalMinutes = diffStats.totalDays * 24 * 60;
+        const totalHours = diffStats.totalDays * 24;
 
-    // 4. Day Born
-    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    const dayBorn = days[birthDate.getDay()];
+        updateBio('heartbeats', totalMinutes * 80); // 80 bpm
+        updateBio('breaths', totalMinutes * 16); // 16 rpm
+        updateBio('sleep-years', (totalHours / 3 / 24 / 365).toFixed(1) + " Years");
+        updateBio('meals', diffStats.totalDays * 3);
 
-    // 5. Total Hours Lived
-    const diffTime = Math.abs(today - birthDate);
-    const totalHours = Math.floor(diffTime / (1000 * 60 * 60));
+        // 3. Galactic Age
+        const earthYears = diffStats.totalDays / 365.25;
+        animateFloat('age-mercury', earthYears / 0.24);
+        animateFloat('age-venus', earthYears / 0.62);
+        animateFloat('age-mars', earthYears / 1.88);
+        animateFloat('age-jupiter', earthYears / 11.86);
 
-    // Update UI
-    updateUI(age, nextBirthdayData, zodiac, dayBorn, totalHours);
-}
-
-function calculatePreciseAge(birthDate, today) {
-    let years = today.getFullYear() - birthDate.getFullYear();
-    let months = today.getMonth() - birthDate.getMonth();
-    let days = today.getDate() - birthDate.getDate();
-
-    if (days < 0) {
-        months--;
-        const daysInPrevMonth = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
-        days += daysInPrevMonth;
-    }
-    if (months < 0) {
-        years--;
-        months += 12;
-    }
-    return { years, months, days };
-}
-
-function getNextBirthday(birthDate, today) {
-    let nextBirthday = new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate());
-
-    if (today > nextBirthday) {
-        nextBirthday.setFullYear(today.getFullYear() + 1);
+        // 4. Milestones
+        updateMilestones(birthDate, today, diffStats.totalDays);
     }
 
-    const oneDay = 1000 * 60 * 60 * 24;
-    const daysLeft = Math.ceil((nextBirthday.getTime() - today.getTime()) / oneDay);
+    // --- Calculators ---
+    function calculateTimeDiff(start, end) {
+        let years = end.getFullYear() - start.getFullYear();
+        let months = end.getMonth() - start.getMonth();
+        let days = end.getDate() - start.getDate();
 
-    return daysLeft;
-}
-
-function getZodiacSign(day, month) {
-    const signs = [
-        { name: "Capricorn", end: 19, icon: "♑" },
-        { name: "Aquarius", end: 18, icon: "♒" },
-        { name: "Pisces", end: 20, icon: "♓" },
-        { name: "Aries", end: 19, icon: "♈" },
-        { name: "Taurus", end: 20, icon: "♉" },
-        { name: "Gemini", end: 20, icon: "♊" },
-        { name: "Cancer", end: 22, icon: "♋" },
-        { name: "Leo", end: 22, icon: "♌" },
-        { name: "Virgo", end: 22, icon: "♍" },
-        { name: "Libra", end: 22, icon: "♎" },
-        { name: "Scorpio", end: 21, icon: "♏" },
-        { name: "Sagittarius", end: 21, icon: "♐" },
-        { name: "Capricorn", end: 31, icon: "♑" }
-    ];
-
-    if (day > signs[month - 1].end) {
-        return signs[month].name; // Actually this logic is slightly simpler if I just map dates
-    } else {
-        return signs[month - 1].name;
-    }
-
-    // Alternative reliable zodiac logic
-    // Jan 20 - Feb 18: Aquarius
-    // ...
-    // Let's stick to a simpler reliable array map if possible, but the above is tricky with boundaries.
-    // Let's do a robust Date check.
-
-    // Easier Mapping:
-    const zodiacTable = [
-        { char: "♑", sign: "Capricorn", start: "01-01", end: "01-19" },
-        { char: "♒", sign: "Aquarius", start: "01-20", end: "02-18" },
-        { char: "♓", sign: "Pisces", start: "02-19", end: "03-20" },
-        { char: "♈", sign: "Aries", start: "03-21", end: "04-19" },
-        { char: "♉", sign: "Taurus", start: "04-20", end: "05-20" },
-        { char: "♊", sign: "Gemini", start: "05-21", end: "06-20" },
-        { char: "♋", sign: "Cancer", start: "06-21", end: "07-22" },
-        { char: "♌", sign: "Leo", start: "07-23", end: "08-22" },
-        { char: "♍", sign: "Virgo", start: "08-23", end: "09-22" },
-        { char: "♎", sign: "Libra", start: "09-23", end: "10-22" },
-        { char: "♏", sign: "Scorpio", start: "10-23", end: "11-21" },
-        { char: "♐", sign: "Sagittarius", start: "11-22", end: "12-21" },
-        { char: "♑", sign: "Capricorn", start: "12-22", end: "12-31" }
-    ];
-
-    // Simple rough lookup is fine for this demo, calculating by comparing MM-DD strings
-    const dateStr = (month < 10 ? '0' + month : month) + '-' + (day < 10 ? '0' + day : day);
-
-    const found = zodiacTable.find(z => dateStr >= z.start && dateStr <= z.end);
-    return found ? found.sign : "Capricorn";
-}
-
-function updateUI(age, nextBirthday, zodiac, dayBorn, totalHours) {
-    dashboard.classList.remove('hidden');
-
-    animateValue(document.getElementById('years'), age.years);
-    animateValue(document.getElementById('months'), age.months);
-    animateValue(document.getElementById('days'), age.days);
-
-    document.getElementById('next-birthday').innerText = `${nextBirthday} Days`;
-    document.getElementById('zodiac-sign').innerText = zodiac;
-    document.getElementById('day-born').innerText = dayBorn;
-    document.getElementById('total-hours').innerText = totalHours.toLocaleString();
-
-    // Re-trigger animation
-    dashboard.style.animation = 'none';
-    dashboard.offsetHeight; /* trigger reflow */
-    dashboard.style.animation = null;
-}
-
-function animateValue(obj, end) {
-    const start = 0;
-    const duration = 1500;
-    let startTimestamp = null;
-
-    const step = (timestamp) => {
-        if (!startTimestamp) startTimestamp = timestamp;
-        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-        const ease = 1 - Math.pow(1 - progress, 3); // Cubic ease out
-
-        obj.innerHTML = Math.floor(progress * (end - start) + start);
-
-        if (progress < 1) {
-            window.requestAnimationFrame(step);
-        } else {
-            obj.innerHTML = end;
+        if (days < 0) {
+            months--;
+            days += new Date(end.getFullYear(), end.getMonth(), 0).getDate();
         }
-    };
-    window.requestAnimationFrame(step);
-}
+        if (months < 0) {
+            years--;
+            months += 12;
+        }
+
+        const oneDay = 24 * 60 * 60 * 1000;
+        const totalDays = Math.floor((end - start) / oneDay);
+        const totalWeeks = Math.floor(totalDays / 7);
+
+        return { years, months, days, totalDays, totalWeeks };
+    }
+
+    function getZodiac(date) {
+        const day = date.getDate();
+        const month = date.getMonth() + 1;
+
+        // Simple simplified version
+        if ((month == 1 && day <= 19) || (month == 12 && day >= 22)) return "Capricorn";
+        if ((month == 1 && day >= 20) || (month == 2 && day <= 18)) return "Aquarius";
+        if ((month == 2 && day >= 19) || (month == 3 && day <= 20)) return "Pisces";
+        if ((month == 3 && day >= 21) || (month == 4 && day <= 19)) return "Aries";
+        if ((month == 4 && day >= 20) || (month == 5 && day <= 20)) return "Taurus";
+        if ((month == 5 && day >= 21) || (month == 6 && day <= 20)) return "Gemini";
+        if ((month == 6 && day >= 21) || (month == 7 && day <= 22)) return "Cancer";
+        if ((month == 7 && day >= 23) || (month == 8 && day <= 22)) return "Leo";
+        if ((month == 8 && day >= 23) || (month == 9 && day <= 22)) return "Virgo";
+        if ((month == 9 && day >= 23) || (month == 10 && day <= 22)) return "Libra";
+        if ((month == 10 && day >= 23) || (month == 11 && day <= 21)) return "Scorpio";
+        if ((month == 11 && day >= 22) || (month == 12 && day <= 21)) return "Sagittarius";
+        return "Unknown";
+    }
+
+    function getGeneration(year) {
+        if (year >= 2013) return "Gen Alpha";
+        if (year >= 1997) return "Gen Z";
+        if (year >= 1981) return "Millennial";
+        if (year >= 1965) return "Gen X";
+        if (year >= 1946) return "Boomer";
+        return "Silent Gen";
+    }
+
+    function updateBio(id, value) {
+        const el = document.getElementById(id);
+        if (typeof value === 'number') {
+            el.innerText = value.toLocaleString();
+        } else {
+            el.innerText = value;
+        }
+    }
+
+    function updateMilestones(birthDate, today, totalDaysAlive) {
+        // Next Birthday
+        let nextBday = new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+        if (today > nextBday) nextBday.setFullYear(today.getFullYear() + 1);
+
+        const diff = nextBday - today;
+        const daysLeft = Math.ceil(diff / (1000 * 60 * 60 * 24));
+        document.getElementById('next-bday-days').innerText = daysLeft;
+
+        // Progress Bar (0 to 365)
+        const percent = ((365 - daysLeft) / 365) * 100;
+        document.getElementById('bday-progress').style.width = percent + '%';
+
+        // 10k Days Milestones
+        const list = document.getElementById('milestone-ul');
+        list.innerHTML = '';
+
+        // Generate milestones: 10k, 20k, 30k days
+        for (let i = 1; i <= 4; i++) {
+            const targetDays = i * 10000;
+            const targetDate = new Date(birthDate.getTime() + (targetDays * 24 * 60 * 60 * 1000));
+            const isPast = totalDaysAlive >= targetDays;
+
+            const li = document.createElement('li');
+            li.className = isPast ? 'milestone-item reached' : 'milestone-item';
+
+            li.innerHTML = `
+                <span>${targetDays.toLocaleString()} Days Earth-Time</span>
+                <span class="m-date">${targetDate.toISOString().split('T')[0]}</span>
+            `;
+            list.appendChild(li);
+        }
+    }
+
+    // --- Animation Helpers ---
+    function animateValue(id, end) {
+        const obj = document.getElementById(id);
+        const duration = 1500;
+        let startTimestamp = null;
+        const start = 0;
+
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            obj.innerHTML = Math.floor(progress * (end - start) + start).toLocaleString();
+            if (progress < 1) window.requestAnimationFrame(step);
+        };
+        window.requestAnimationFrame(step);
+    }
+
+    function animateFloat(id, end) {
+        const obj = document.getElementById(id);
+        const duration = 1500;
+        let startTimestamp = null;
+
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            obj.innerHTML = (progress * end).toFixed(2);
+            if (progress < 1) window.requestAnimationFrame(step);
+        };
+        window.requestAnimationFrame(step);
+    }
+
+    function updateProgressRing() {
+        const circle = document.getElementById('seconds-circle');
+        const radius = circle.r.baseVal.value;
+        const circumference = radius * 2 * Math.PI;
+
+        circle.style.strokeDasharray = `${circumference} ${circumference}`;
+        circle.style.strokeDashoffset = circumference;
+
+        setTimeout(() => {
+            // Fill completely as a "scanning" effect or proportional to year?
+            // Let's just fill it 75% for aesthetic customized to "Loading complete"
+            const offset = circumference - (0.85 * circumference);
+            circle.style.strokeDashoffset = offset;
+        }, 100);
+    }
+});
